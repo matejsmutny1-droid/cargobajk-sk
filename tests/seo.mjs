@@ -144,11 +144,14 @@ test('Googlebot receives canonical and product preview metadata in the initial h
  }
 });
 
-test('known malformed catalogue URL redirects permanently while preserving query parameters',async()=>{
- const response=await get('/bicykle:1nfp05z?utm_source=legacy');
- assert.equal(response.status,308);
- const target=new URL(response.headers.get('location'));
- assert.equal(target.pathname,'/bicykle');assert.equal(target.search,'?utm_source=legacy');
+test('known malformed URLs redirect permanently while genuine missing pages retain 404',async()=>{
+ for(const [path, destination] of [['/bicykle:1nfp05z','/bicykle'],['/:vtx8to','/']]){
+  const response=await get(path+'?utm_source=legacy');
+  assert.equal(response.status,308);
+  const target=new URL(response.headers.get('location'));
+  assert.equal(target.pathname,destination);assert.equal(target.search,'?utm_source=legacy');
+ }
+ assert.equal((await get('/bicykle:unknown-missing-page')).status,404);
 });
 
 test('buying guidance, comparison and business enquiries are reachable in both languages',async()=>{

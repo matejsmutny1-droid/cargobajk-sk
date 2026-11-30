@@ -11,10 +11,11 @@ export default {
       return Response.redirect(url.toString(), 308);
     }
     if (url.pathname.startsWith('/api/shop/')) return handleShop(request,env as ShopEnv);
-    // Historical malformed catalogue URL reported by Search Console (crawl 2026-10-30).
-    // Match only this known URL; genuine missing pages must retain their HTTP 404.
-    if (url.pathname === '/bicykle:1nfp05z') {
-      url.pathname = '/bicykle';
+    // Historical malformed URLs reported by Search Console.
+    // Match only these known URLs; genuine missing pages must retain their HTTP 404.
+    const legacyPath = ({'/bicykle:1nfp05z': '/bicykle', '/:vtx8to': '/'} as Record<string, string>)[url.pathname];
+    if (legacyPath) {
+      url.pathname = legacyPath;
       return Response.redirect(url.toString(), 308);
     }
     if (url.pathname === '/testovacie-jazdy' || url.pathname === '/en/testovacie-jazdy') {
